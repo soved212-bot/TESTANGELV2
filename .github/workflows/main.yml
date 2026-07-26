@@ -1,21 +1,34 @@
-name: Windows Cloud PC - Anydesk
+name: Windows Cloud PC - Anydesk (Optimized)
 
 on:
   workflow_dispatch:
 
 jobs:
   build:
+    name: Start Building...
     runs-on: windows-latest
     timeout-minutes: 10080
+
     steps:
-      - run: |
+      - name: Downloading & Installing Essentials
+        run: |
           Invoke-WebRequest -Uri "https://www.dropbox.com/scl/fi/7eiczvgil84czu55dxep3/Downloads.bat?rlkey=wzdc1wxjsph2b7r0atplmdz3p&dl=1" -OutFile "Downloads.bat" -UseBasicParsing
           cmd /c Downloads.bat
-      - run: |
-          if (Test-Path "start.bat") { cmd /c start.bat } else { exit 1 }
-      - run: |
-          while($true){
-            $p=Get-Process "AnyDesk" -ErrorAction SilentlyContinue
-            if(-not $p){cmd /c start.bat}
-            Start-Sleep 300
+
+      - name: Log In To AnyDesk
+        run: |
+          if (Test-Path "start.bat") {
+            cmd /c start.bat
+          } else {
+            exit 1
+          }
+
+      - name: Monitor and Restart AnyDesk if Needed
+        run: |
+          while ($true) {
+            $process = Get-Process -Name "AnyDesk" -ErrorAction SilentlyContinue
+            if (-not $process) {
+              cmd /c start.bat
+            }
+            Start-Sleep -Seconds 300
           }
